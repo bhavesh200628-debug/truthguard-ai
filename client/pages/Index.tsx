@@ -1,62 +1,86 @@
-import { DemoResponse } from "@shared/api";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import LandingSection from "@/components/LandingSection";
+import AnalysisResultSection, {
+  AnalysisResult,
+} from "@/components/AnalysisResultSection";
+import FeaturesSection from "@/components/FeaturesSection";
+import ExampleAnalysisSection from "@/components/ExampleAnalysisSection";
+import TechnologySection from "@/components/TechnologySection";
+import Footer from "@/components/Footer";
 
 export default function Index() {
-  const [exampleFromServer, setExampleFromServer] = useState("");
-  // Fetch users on component mount
-  useEffect(() => {
-    fetchDemo();
-  }, []);
+  const [analysisResult, setAnalysisResult] = useState<{
+    result: AnalysisResult;
+    originalText: string;
+  } | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Example of how to fetch data from the server (if needed)
-  const fetchDemo = async () => {
+  const handleAnalyze = async (text: string) => {
+    setIsLoading(true);
+
+    // Simulate API call to analyze the text
+    // In a real app, this would call your backend API with Google Gemini
     try {
-      const response = await fetch("/api/demo");
-      const data = (await response.json()) as DemoResponse;
-      setExampleFromServer(data.message);
+      // Mock response - replace with actual API call
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      const mockResult: AnalysisResult = {
+        credibilityScore: Math.floor(Math.random() * 100),
+        status:
+          Math.random() > 0.6
+            ? "verified"
+            : Math.random() > 0.5
+              ? "uncertain"
+              : "fake",
+        explanation:
+          "This content has been analyzed using our AI-powered fact-checking system. The credibility score is based on cross-referencing with trusted sources, checking for common misinformation patterns, and analyzing the linguistic markers commonly found in misleading content.",
+        claims: [
+          "First key claim extracted from the text",
+          "Second key claim extracted from the text",
+          "Third key claim extracted from the text",
+        ],
+        sources: [
+          "WHO (World Health Organization) - Official Health Guidelines",
+          "Reuters Fact Check - Verified Sources",
+          "Snopes - Fact Checking Database",
+        ],
+      };
+
+      setAnalysisResult({
+        result: mockResult,
+        originalText: text,
+      });
     } catch (error) {
-      console.error("Error fetching hello:", error);
+      console.error("Error analyzing text:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
+  const handleNewAnalysis = () => {
+    setAnalysisResult(null);
+  };
+
+  if (analysisResult) {
+    return (
+      <>
+        <AnalysisResultSection
+          result={analysisResult.result}
+          originalText={analysisResult.originalText}
+          onNewAnalysis={handleNewAnalysis}
+        />
+        <Footer />
+      </>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
-      <div className="text-center">
-        {/* TODO: FUSION_GENERATION_APP_PLACEHOLDER replace everything here with the actual app! */}
-        <h1 className="text-2xl font-semibold text-slate-800 flex items-center justify-center gap-3">
-          <svg
-            className="animate-spin h-8 w-8 text-slate-400"
-            viewBox="0 0 50 50"
-          >
-            <circle
-              className="opacity-30"
-              cx="25"
-              cy="25"
-              r="20"
-              stroke="currentColor"
-              strokeWidth="5"
-              fill="none"
-            />
-            <circle
-              className="text-slate-600"
-              cx="25"
-              cy="25"
-              r="20"
-              stroke="currentColor"
-              strokeWidth="5"
-              fill="none"
-              strokeDasharray="100"
-              strokeDashoffset="75"
-            />
-          </svg>
-          Generating your app...
-        </h1>
-        <p className="mt-4 text-slate-600 max-w-md">
-          Watch the chat on the left for updates that might need your attention
-          to finish generating
-        </p>
-        <p className="mt-4 hidden max-w-md">{exampleFromServer}</p>
-      </div>
-    </div>
+    <>
+      <LandingSection onAnalyze={handleAnalyze} isLoading={isLoading} />
+      <FeaturesSection />
+      <ExampleAnalysisSection />
+      <TechnologySection />
+      <Footer />
+    </>
   );
 }

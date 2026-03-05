@@ -1,0 +1,9 @@
+{
+    "outputDirectory": "client/dist/spa",
+    "rewrites": [
+        {
+            "source": "/(.*)",
+            "destination": "/index.html"
+        }
+    ]
+}
